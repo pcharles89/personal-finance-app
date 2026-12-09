@@ -1,0 +1,168 @@
+import { useState, useEffect, useMemo } from 'react';
+
+
+function App() {
+    const [transactions, setTransactions] = useState([]);
+    const [merchant, setMerchant] = useState("");
+    const [amount, setAmount] = useState("");
+    const [date, setDate] = useState("");
+    const [category, setCategory] = useState("");
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("All");
+
+    async function loadTransactions() {
+        const response = await fetch("http://localhost:8080/api/transactions");
+        const data = await response.json();
+
+        setTransactions(data);
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+
+        const transaction = {
+            merchant: merchant,
+            amount: Number(amount),
+            date: date,
+            category: category
+        };
+
+        try {
+            const response = await fetch("http://localhost:8080/api/transactions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(transaction)
+            });
+
+            if (response.ok) {
+                await loadTransactions();
+
+                setMerchant("");
+                setAmount("");
+                setDate("");
+                setCategory("");
+                setError("");
+
+                setSuccess("Transaction saved successfully.");
+            }
+            else {
+                setError("Failed to save transaction");
+                setSuccess("");
+            }
+
+        }
+        catch (error) {
+            console.error(error);
+            setError("Could not complete the request. Check the server connection.");
+            setSuccess("");
+        }
+    }
+
+    useEffect(() => {
+        loadTransactions();
+    }, []);
+
+    const filteredTransactions = useMemo(() => {
+        return transactions.filter((transaction) => {
+            return selectedCategory === "All" ||
+                transaction.category === selectedCategory;
+        });
+    }, [transactions, selectedCategory]);
+
+    const total = filteredTransactions.reduce((sum, transaction) => {
+            return sum + transaction.amount;
+        }, 0);
+
+    return (
+        <div>
+            <h1>Personal Finance App</h1>
+
+            {error && <p>{error}</p>}
+            {success && <p>{success}</p>}
+
+            <form onSubmit={handleSubmit}>
+                <input
+                    type="text"
+                    placeholder="Enter merchant"
+                    value={merchant}
+                    onChange={(event) => {
+                        setMerchant(event.target.value);
+                        setSuccess("");
+                        setError("");
+                    }}
+                    required
+                />
+
+                <input
+                    type="number"
+                    placeholder="Enter amount"
+                    value={amount}
+                    onChange={(event) => {
+                        setAmount(event.target.value);
+                        setSuccess("");
+                        setError("");
+                    }}
+                    required
+                    min ="0.01"
+                    step="0.01"
+                />
+
+                <input
+                    type="date"
+                    value={date}
+                    onChange={(event) => {
+                        setDate(event.target.value);
+                        setSuccess("");
+                        setError("");
+                    }}
+                    required
+                />
+
+                <input
+                    type="text"
+                    placeholder="Enter category"
+                    value={category}
+                    onChange={(event) => {
+                        setCategory(event.target.value);
+                        setSuccess("");
+                        setError("");
+                    }}
+                    required
+                />
+
+                <button type="submit">Save Transaction</button>
+            </form>
+
+            <label htmlFor="categoryFilter">Filter by category: </label>
+
+            <select
+                id="categoryFilter"
+                value={selectedCategory}
+                onChange={(event) => setSelectedCategory(event.target.value)}
+            >
+                <option value="All">All</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Transportation">Transportation</option>
+            </select>
+
+            <h2>Total Spending: ${total.toFixed(2)}</h2>
+            <h2>Transactions</h2>
+
+            {filteredTransactions.map((transaction) => {
+                return (
+                    <div key={transaction.id}>
+                        <p>{transaction.merchant}</p>
+                        <p>${transaction.amount.toFixed(2)}</p>
+                    </div>
+                );
+            })}
+
+        </div>
+    );
+}
+
+export default App;
