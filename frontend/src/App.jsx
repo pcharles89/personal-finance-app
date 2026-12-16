@@ -18,6 +18,19 @@ function App() {
         setTransactions(data);
     }
 
+    async function handleDelete(id) {
+        const response = await fetch(
+            `http://localhost:8080/api/transactions/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (response.ok) {
+            await loadTransactions();
+        }
+    }
+    
     async function handleSubmit(event) {
         event.preventDefault();
 
@@ -152,14 +165,22 @@ function App() {
             <h2>Total Spending: ${total.toFixed(2)}</h2>
             <h2>Transactions</h2>
 
-            {filteredTransactions.map((transaction) => {
-                return (
-                    <div key={transaction.id}>
-                        <p>{transaction.merchant}</p>
-                        <p>${transaction.amount.toFixed(2)}</p>
-                    </div>
-                );
-            })}
+            {filteredTransactions.length === 0 && (
+                <p>No transactions found for this category.</p>
+            )}
+
+            {filteredTransactions.map(transaction => (
+                <div key={transaction.id}>
+                    <p>{transaction.merchant}</p>
+                    <p>${transaction.amount.toFixed(2)}</p>
+                    <p>{transaction.category}</p>
+                    <p>{transaction.date}</p>
+
+                    <button onClick={() => handleDelete(transaction.id)}>
+                        Delete
+                    </button>
+                </div>
+            ))}
 
         </div>
     );

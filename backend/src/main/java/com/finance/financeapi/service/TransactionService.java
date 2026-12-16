@@ -31,4 +31,8 @@ public class TransactionService {
 
         return transactionMapper.toResponseList(transactions);
     }
+
+    public void deleteTransaction(Long id) {
+        transactionRepository.deleteById(id);
+    }
 }
