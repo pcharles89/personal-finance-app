@@ -32,4 +32,12 @@ public class TransactionController {
         transactionService.deleteTransaction(id);
     }
 
+    @PutMapping("/{id}")
+    public void updateTransaction(
+            @PathVariable Long id,
+            @RequestBody TransactionRequest request) {
+
+        transactionService.updateTransaction(id, request);
+    }
+
 }

@@ -35,4 +35,17 @@ public class TransactionService {
     public void deleteTransaction(Long id) {
         transactionRepository.deleteById(id);
     }
+
+    public void updateTransaction(Long id, TransactionRequest request) {
+
+        Transaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Transaction not found"));
+
+        transaction.setMerchant(request.merchant());
+        transaction.setAmount(request.amount());
+        transaction.setCategory(request.category());
+        transaction.setDate(request.date());
+
+        transactionRepository.save(transaction);
+    }
 }

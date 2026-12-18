@@ -9,6 +9,7 @@ function App() {
     const [category, setCategory] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [editingId, setEditingId] = useState(null);
     const [selectedCategory, setSelectedCategory] = useState("All");
 
     async function loadTransactions() {
@@ -30,6 +31,14 @@ function App() {
             await loadTransactions();
         }
     }
+
+    function startEditing(transaction) {
+        setEditingId(transaction.id);
+        setMerchant(transaction.merchant);
+        setAmount(String(transaction.amount));
+        setDate(transaction.date);
+        setCategory(transaction.category);
+    }
     
     async function handleSubmit(event) {
         event.preventDefault();
@@ -42,11 +51,15 @@ function App() {
         };
 
         try {
-            const response = await fetch("http://localhost:8080/api/transactions", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+            const method = editingId === null ? "POST" : "PUT";
+
+            const url = editingId === null
+                ? "http://localhost:8080/api/transactions"
+                : `http://localhost:8080/api/transactions/${editingId}`;
+
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(transaction)
             });
 
@@ -58,6 +71,7 @@ function App() {
                 setDate("");
                 setCategory("");
                 setError("");
+                setEditingId(null);
 
                 setSuccess("Transaction saved successfully.");
             }
@@ -146,7 +160,9 @@ function App() {
                     required
                 />
 
-                <button type="submit">Save Transaction</button>
+                <button type="submit">
+                    {editingId === null ? "Save Transaction" : "Update Transaction"}
+                </button>
             </form>
 
             <label htmlFor="categoryFilter">Filter by category: </label>
@@ -175,6 +191,10 @@ function App() {
                     <p>${transaction.amount.toFixed(2)}</p>
                     <p>{transaction.category}</p>
                     <p>{transaction.date}</p>
+
+                    <button onClick={() => startEditing(transaction)}>
+                        Edit
+                    </button>
 
                     <button onClick={() => handleDelete(transaction.id)}>
                         Delete

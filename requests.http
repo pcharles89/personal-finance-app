@@ -15,3 +15,15 @@ GET http://localhost:8080/api/transactions
 ###
 
 DELETE http://localhost:8080/api/transactions/1
+
+###
+
+PUT http://localhost:8080/api/transactions/4
+Content-Type: application/json
+
+{
+  "merchant": "walmart",
+  "amount": 75.50,
+  "category": "gas",
+  "date": "2026-11-17"
+}
