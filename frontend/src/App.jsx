@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
+import TransactionList from "./components/TransactionList";
+import TransactionForm from "./components/TransactionForm";
 
 
 function App() {
@@ -110,60 +112,20 @@ function App() {
             {error && <p>{error}</p>}
             {success && <p>{success}</p>}
 
-            <form onSubmit={handleSubmit}>
-                <input
-                    type="text"
-                    placeholder="Enter merchant"
-                    value={merchant}
-                    onChange={(event) => {
-                        setMerchant(event.target.value);
-                        setSuccess("");
-                        setError("");
-                    }}
-                    required
-                />
-
-                <input
-                    type="number"
-                    placeholder="Enter amount"
-                    value={amount}
-                    onChange={(event) => {
-                        setAmount(event.target.value);
-                        setSuccess("");
-                        setError("");
-                    }}
-                    required
-                    min ="0.01"
-                    step="0.01"
-                />
-
-                <input
-                    type="date"
-                    value={date}
-                    onChange={(event) => {
-                        setDate(event.target.value);
-                        setSuccess("");
-                        setError("");
-                    }}
-                    required
-                />
-
-                <input
-                    type="text"
-                    placeholder="Enter category"
-                    value={category}
-                    onChange={(event) => {
-                        setCategory(event.target.value);
-                        setSuccess("");
-                        setError("");
-                    }}
-                    required
-                />
-
-                <button type="submit">
-                    {editingId === null ? "Save Transaction" : "Update Transaction"}
-                </button>
-            </form>
+            <TransactionForm
+                onSubmit={handleSubmit}
+                merchant={merchant}
+                setMerchant={setMerchant}
+                amount={amount}
+                setAmount={setAmount}
+                date={date}
+                setDate={setDate}
+                category={category}
+                setCategory={setCategory}
+                editingId={editingId}
+                setSuccess={setSuccess}
+                setError={setError}
+            />
 
             <label htmlFor="categoryFilter">Filter by category: </label>
 
@@ -179,29 +141,11 @@ function App() {
             </select>
 
             <h2>Total Spending: ${total.toFixed(2)}</h2>
-            <h2>Transactions</h2>
-
-            {filteredTransactions.length === 0 && (
-                <p>No transactions found for this category.</p>
-            )}
-
-            {filteredTransactions.map(transaction => (
-                <div key={transaction.id}>
-                    <p>{transaction.merchant}</p>
-                    <p>${transaction.amount.toFixed(2)}</p>
-                    <p>{transaction.category}</p>
-                    <p>{transaction.date}</p>
-
-                    <button onClick={() => startEditing(transaction)}>
-                        Edit
-                    </button>
-
-                    <button onClick={() => handleDelete(transaction.id)}>
-                        Delete
-                    </button>
-                </div>
-            ))}
-
+            <TransactionList
+                transactions={filteredTransactions}
+                onEdit={startEditing}
+                onDelete={handleDelete}
+            />
         </div>
     );
 }
